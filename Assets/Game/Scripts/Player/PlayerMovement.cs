@@ -15,6 +15,15 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Flags")]
     public bool isRunning;
+    public bool isGrounded;
+
+    
+
+
+    [Header("Gravity")]
+
+    public float gravity = -9.81f;
+    public float fallspeed = 5f;
 
     Vector3 moveDirection;
 
@@ -28,6 +37,8 @@ public class PlayerMovement : MonoBehaviour
     {
         HandleMovement();
         HandleRotation();
+        ApplyGravity();
+
     }
 
     void HandleMovement()
@@ -50,9 +61,14 @@ public class PlayerMovement : MonoBehaviour
         {
             moveDirection = Vector3.zero;
         }
+        
+        // CORRECTION ICI : On utilise le Rigidbody pour conserver la gravité actuelle (y)
+        // tout en appliquant notre direction de mouvement (x et z)
+        Vector3 velocity = moveDirection;
+        velocity.y = playerRigidbody.velocity.y; 
 
-        // 4. On applique la vélocité (on ne remultiplie plus ici !)
-        playerRigidbody.velocity = moveDirection;
+        // 4. On applique la vélocité finale au Rigidbody
+        playerRigidbody.velocity = velocity;
     }
 
     void HandleRotation()
@@ -68,5 +84,27 @@ public class PlayerMovement : MonoBehaviour
 
         Quaternion targetRotation = Quaternion.LookRotation(targetDirection);
         transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+    }
+
+    void ApplyGravity()
+    {
+        if(!isGrounded)
+        {
+            Vector3 currentVelocity = playerRigidbody.velocity;
+            currentVelocity.y += gravity * Time.deltaTime;
+            playerRigidbody.velocity = currentVelocity;
+            
+        }
+    }
+
+ 
+    private void OnCollisionStay(Collision collision)
+    {
+        isGrounded = true;
+    }
+
+    private void OnCollisionExit(Collision collision) 
+    {
+        isGrounded = false;
     }
 }

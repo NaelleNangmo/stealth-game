@@ -6,25 +6,22 @@ public class InputManager : MonoBehaviour
 {
     PlayerControls playerControls;
 
-    AnimatorManager animatorManager;
-
     PlayerMovement playerMovement;
 
-    public float moveAmount; 
+    public float moveAmount;
     public Vector2 movementInput;
     public float verticalInput;
     public float horizontalInput;
 
-    private Vector2 cameraInput; 
+    private Vector2 cameraInput;
 
     public float cameraInputX;
     public float cameraInputY;
 
-    public bool bInput; // État du bouton de sprint
+    public bool bInput; // État du bouton de sprint (B manette / Shift clavier)
 
     void Awake()
     {
-        animatorManager = GetComponent<AnimatorManager>();
         playerMovement = GetComponent<PlayerMovement>();
     }
 
@@ -33,13 +30,16 @@ public class InputManager : MonoBehaviour
         if (playerControls == null)
         {
             playerControls = new PlayerControls();
+
+            // Lecture du stick gauche / WASD pour le déplacement
             playerControls.PlayerMovement.Movement.performed += i => movementInput = i.ReadValue<Vector2>();
 
-            playerControls.PlayerMovement.Camera.performed += i => cameraInput = i.ReadValue<Vector2>();
-            
-            // Gestion du bouton B pour le sprint
+
+            playerControls.PlayerMovement.CameraMovement.performed += i => cameraInput = i.ReadValue<Vector2>();
+
+            // Gestion du sprint : bouton B (manette) ou Shift (clavier)
             playerControls.PlayerActions.B.performed += i => bInput = true;
-            playerControls.PlayerActions.B.canceled += i => bInput = false;
+            playerControls.PlayerActions.B.canceled  += i => bInput = false;
         }
         playerControls.Enable();
     }
@@ -57,21 +57,22 @@ public class InputManager : MonoBehaviour
 
     private void HandleMovementInput()
     {
-        verticalInput = movementInput.y;
+        verticalInput   = movementInput.y;
         horizontalInput = movementInput.x;
 
-        //
+        // Lecture des axes caméra pour que CameraManager puisse les utiliser
         cameraInputX = cameraInput.x;
         cameraInputY = cameraInput.y;
 
-        // Calcul de la force du mouvement pour les transitions
+        // Force globale du mouvement (utilisée pour les transitions d'animation et le sprint)
         moveAmount = Mathf.Clamp01(Mathf.Abs(horizontalInput) + Mathf.Abs(verticalInput));
-        animatorManager.UpdateAnimValues(0, moveAmount, playerMovement.isRunning);
+
+
     }
 
     private void HandleSprintInput()
     {
-        // On ne court que si on appuie sur B ET qu'on bouge le joystick
+        // On ne court que si le bouton sprint est enfoncé ET que le joueur bouge
         if (bInput && moveAmount > 0.5f)
             playerMovement.isRunning = true;
         else

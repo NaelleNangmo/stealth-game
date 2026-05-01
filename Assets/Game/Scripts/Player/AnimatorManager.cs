@@ -80,6 +80,7 @@ public class AnimatorManager : MonoBehaviour
         #endregion
 
         // Si on sprint et qu'on avance (valeur positive), on boost à 2
+        
         if (isSprinting && snappedVertical > 0)
         {
             snappedVertical = 2f;
